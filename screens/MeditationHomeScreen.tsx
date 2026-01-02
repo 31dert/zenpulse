@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -14,12 +14,19 @@ import MoodBanner from '../components/MoodBanner';
 import MeditationCard from '../components/MeditationCard';
 import PlaceholderCard from '../components/PlaceholderCard';
 import { usePremium } from '../context/PremiumContext';
+import { generateAffirmation } from '../services/openrouter';
+import { MoodLevel } from '../constants/affirmations';
 import colors from '../constants/colors';
 import content from '../constants/content';
 
 type RootStackParamList = {
   Paywall: undefined;
   MeditationHome: undefined;
+  Affirmation: {
+    mood: MoodLevel;
+    affirmation: string;
+    fromAPI: boolean;
+  };
 };
 
 type MeditationHomeScreenProps = {
@@ -31,9 +38,29 @@ const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? RNStatusBar.currentHeight 
 
 export default function MeditationHomeScreen({ navigation }: MeditationHomeScreenProps) {
   const { isPremium } = usePremium();
+  const [isLoadingAffirmation, setIsLoadingAffirmation] = useState(false);
 
   const handlePressLocked = () => {
     navigation.navigate('Paywall');
+  };
+
+  const handleMoodSelect = async (mood: MoodLevel) => {
+    setIsLoadingAffirmation(true);
+    
+    try {
+      const result = await generateAffirmation(mood);
+      
+      // Navigate to Affirmation screen with the result
+      navigation.navigate('Affirmation', {
+        mood,
+        affirmation: result.text,
+        fromAPI: result.fromAPI,
+      });
+    } catch (error) {
+      console.error('Error in handleMoodSelect:', error);
+    } finally {
+      setIsLoadingAffirmation(false);
+    }
   };
 
   return (
@@ -55,6 +82,8 @@ export default function MeditationHomeScreen({ navigation }: MeditationHomeScree
           <MoodBanner 
             locked={!isPremium}
             onPressLocked={handlePressLocked}
+            onMoodSelect={isPremium ? handleMoodSelect : undefined}
+            isLoading={isLoadingAffirmation}
           />
 
           {/* Meditation Sessions Section */}

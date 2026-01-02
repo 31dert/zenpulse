@@ -6,24 +6,34 @@ import {
   StyleSheet,
   TouchableOpacity,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import colors from '../constants/colors';
 import content from '../constants/content';
+import { MoodLevel } from '../constants/affirmations';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width - 48; // 24px padding on each side
 
-type MoodLevel = 'low' | 'medium' | 'high';
-
 interface MoodBannerProps {
   locked?: boolean;
   onPressLocked?: () => void;
+  onMoodSelect?: (mood: MoodLevel) => void;
+  isLoading?: boolean;
 }
 
-export default function MoodBanner({ locked = false, onPressLocked }: MoodBannerProps) {
+export default function MoodBanner({ locked = false, onPressLocked, onMoodSelect, isLoading = false }: MoodBannerProps) {
   const [selectedMood, setSelectedMood] = useState<MoodLevel | null>(null);
 
   const moodOptions: MoodLevel[] = ['low', 'medium', 'high'];
+
+  const handleMoodPress = (mood: MoodLevel) => {
+    if (locked || isLoading) return;
+    setSelectedMood(mood);
+    if (onMoodSelect) {
+      onMoodSelect(mood);
+    }
+  };
 
   return (
     <TouchableOpacity 
@@ -47,10 +57,11 @@ export default function MoodBanner({ locked = false, onPressLocked }: MoodBanner
               styles.moodButton,
               selectedMood === mood && styles.moodButtonSelected,
               locked && styles.moodButtonLocked,
+              isLoading && styles.moodButtonDisabled,
             ]}
-            onPress={() => !locked && setSelectedMood(mood)}
-            activeOpacity={locked ? 1 : 0.7}
-            disabled={locked}
+            onPress={() => handleMoodPress(mood)}
+            activeOpacity={locked || isLoading ? 1 : 0.7}
+            disabled={locked || isLoading}
           >
             <Text style={[
               styles.moodEmoji,
@@ -96,6 +107,14 @@ export default function MoodBanner({ locked = false, onPressLocked }: MoodBanner
               <Text style={styles.lockIconText}>🔒</Text>
             </View>
             <Text style={styles.premiumBadge}>Premium</Text>
+          </View>
+        )}
+
+        {/* Loading Overlay */}
+        {isLoading && (
+          <View style={styles.loadingOverlay}>
+            <ActivityIndicator size="large" color={colors.primary.accent} />
+            <Text style={styles.loadingText}>Подготовка аффирмации...</Text>
           </View>
         )}
       </View>
@@ -150,6 +169,9 @@ const styles = StyleSheet.create({
   moodButtonLocked: {
     opacity: 0.5,
     backgroundColor: colors.neutral.lightGray,
+  },
+  moodButtonDisabled: {
+    opacity: 0.6,
   },
   moodEmoji: {
     fontSize: 32,
@@ -238,6 +260,19 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.primary.accent,
     letterSpacing: -0.3,
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(245, 245, 245, 0.98)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 16,
+  },
+  loadingText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text.primary,
+    marginTop: 12,
   },
 });
 
