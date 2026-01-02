@@ -9,16 +9,33 @@ import {
   StatusBar as RNStatusBar,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import MoodBanner from '../components/MoodBanner';
 import MeditationCard from '../components/MeditationCard';
 import PlaceholderCard from '../components/PlaceholderCard';
+import { usePremium } from '../context/PremiumContext';
 import colors from '../constants/colors';
 import content from '../constants/content';
+
+type RootStackParamList = {
+  Paywall: undefined;
+  MeditationHome: undefined;
+};
+
+type MeditationHomeScreenProps = {
+  navigation: NativeStackNavigationProp<RootStackParamList, 'MeditationHome'>;
+};
 
 // Get the status bar height for proper padding on Android
 const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? RNStatusBar.currentHeight || 0 : 0;
 
-export default function MeditationHomeScreen() {
+export default function MeditationHomeScreen({ navigation }: MeditationHomeScreenProps) {
+  const { isPremium } = usePremium();
+
+  const handlePressLocked = () => {
+    navigation.navigate('Paywall');
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
@@ -35,20 +52,28 @@ export default function MeditationHomeScreen() {
           </View>
 
           {/* Mood Banner Section */}
-          <MoodBanner />
+          <MoodBanner 
+            locked={!isPremium}
+            onPressLocked={handlePressLocked}
+          />
 
           {/* Meditation Sessions Section */}
           <View style={styles.sessionsSection}>
             <Text style={styles.sectionTitle}>Медитации</Text>
             <View style={styles.cardsGrid}>
-              {content.meditationSessions.map((session) => (
-                <MeditationCard
-                  key={session.id}
-                  title={session.title}
-                  duration={session.duration}
-                  image={session.image}
-                />
-              ))}
+              {content.meditationSessions.map((session, index) => {
+                const isLocked = !isPremium && index >= 2; // First 2 cards (index 0, 1) are free
+                return (
+                  <MeditationCard
+                    key={session.id}
+                    title={session.title}
+                    duration={session.duration}
+                    image={session.image}
+                    locked={isLocked}
+                    onPress={isLocked ? handlePressLocked : undefined}
+                  />
+                );
+              })}
               <PlaceholderCard />
             </View>
           </View>

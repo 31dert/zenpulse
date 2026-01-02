@@ -17,32 +17,44 @@ interface MeditationCardProps {
   title: string;
   duration: string;
   image: ImageSourcePropType;
+  locked?: boolean;
+  onPress?: () => void;
 }
 
-export default function MeditationCard({ title, duration, image }: MeditationCardProps) {
+export default function MeditationCard({ title, duration, image, locked = false, onPress }: MeditationCardProps) {
   return (
     <TouchableOpacity 
       style={styles.card}
       activeOpacity={0.8}
+      onPress={onPress}
     >
       {/* Card Image */}
       <View style={styles.imageContainer}>
         <Image
           source={image}
-          style={styles.image}
+          style={[styles.image, locked && styles.imageBlurred]}
           resizeMode="cover"
         />
         <View style={styles.imageOverlay} />
+        
+        {/* Locked Overlay on Image */}
+        {locked && (
+          <View style={styles.lockedImageOverlay}>
+            <View style={styles.lockIconSmall}>
+              <Text style={styles.lockIconTextSmall}>🔒</Text>
+            </View>
+          </View>
+        )}
       </View>
 
       {/* Card Content */}
-      <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>
+      <View style={[styles.content, locked && styles.contentLocked]}>
+        <Text style={[styles.title, locked && styles.textLocked]} numberOfLines={2}>
           {title}
         </Text>
         <View style={styles.durationContainer}>
-          <Text style={styles.durationIcon}>⏱</Text>
-          <Text style={styles.duration}>{duration}</Text>
+          <Text style={[styles.durationIcon, locked && styles.textLocked]}>⏱</Text>
+          <Text style={[styles.duration, locked && styles.durationLocked]}>{duration}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -71,12 +83,35 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  imageBlurred: {
+    opacity: 0.4,
+  },
   imageOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(106, 27, 154, 0.15)',
   },
+  lockedImageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(245, 245, 245, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockIconSmall: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.ui.overlay,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockIconTextSmall: {
+    fontSize: 20,
+  },
   content: {
     padding: 14,
+  },
+  contentLocked: {
+    opacity: 0.6,
   },
   title: {
     fontSize: 15,
@@ -85,6 +120,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     lineHeight: 20,
     letterSpacing: -0.3,
+  },
+  textLocked: {
+    color: colors.text.tertiary,
   },
   durationContainer: {
     flexDirection: 'row',
@@ -98,6 +136,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: colors.primary.accent,
+  },
+  durationLocked: {
+    color: colors.text.tertiary,
   },
 });
 

@@ -15,13 +15,23 @@ const CARD_WIDTH = width - 48; // 24px padding on each side
 
 type MoodLevel = 'low' | 'medium' | 'high';
 
-export default function MoodBanner() {
+interface MoodBannerProps {
+  locked?: boolean;
+  onPressLocked?: () => void;
+}
+
+export default function MoodBanner({ locked = false, onPressLocked }: MoodBannerProps) {
   const [selectedMood, setSelectedMood] = useState<MoodLevel | null>(null);
 
   const moodOptions: MoodLevel[] = ['low', 'medium', 'high'];
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity 
+      style={styles.container}
+      onPress={locked ? onPressLocked : undefined}
+      activeOpacity={locked ? 0.8 : 1}
+      disabled={!locked}
+    >
       {/* Title */}
       <Text style={styles.title}>{content.moodBanner.title}</Text>
       
@@ -36,19 +46,30 @@ export default function MoodBanner() {
             style={[
               styles.moodButton,
               selectedMood === mood && styles.moodButtonSelected,
+              locked && styles.moodButtonLocked,
             ]}
-            onPress={() => setSelectedMood(mood)}
-            activeOpacity={0.7}
+            onPress={() => !locked && setSelectedMood(mood)}
+            activeOpacity={locked ? 1 : 0.7}
+            disabled={locked}
           >
-            <Text style={styles.moodEmoji}>
+            <Text style={[
+              styles.moodEmoji,
+              locked && styles.moodEmojiLocked,
+            ]}>
               {content.moodBanner.moods[mood]}
             </Text>
             <Text style={[
               styles.moodLabel,
               selectedMood === mood && styles.moodLabelSelected,
+              locked && styles.moodLabelLocked,
             ]}>
               {content.moodBanner.moodLabels[mood]}
             </Text>
+            {locked && (
+              <View style={styles.moodButtonLockOverlay}>
+                <Text style={styles.moodButtonLockIcon}>🔒</Text>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </View>
@@ -67,8 +88,18 @@ export default function MoodBanner() {
               : 'Выберите ваше настроение'}
           </Text>
         </View>
+        
+        {/* Locked Overlay */}
+        {locked && (
+          <View style={styles.lockedOverlay}>
+            <View style={styles.lockIcon}>
+              <Text style={styles.lockIconText}>🔒</Text>
+            </View>
+            <Text style={styles.premiumBadge}>Premium</Text>
+          </View>
+        )}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -116,9 +147,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ui.overlay,
     transform: [{ scale: 1.02 }],
   },
+  moodButtonLocked: {
+    opacity: 0.5,
+    backgroundColor: colors.neutral.lightGray,
+  },
   moodEmoji: {
     fontSize: 32,
     marginBottom: 6,
+  },
+  moodEmojiLocked: {
+    opacity: 0.4,
   },
   moodLabel: {
     fontSize: 13,
@@ -127,6 +165,23 @@ const styles = StyleSheet.create({
   },
   moodLabelSelected: {
     color: colors.primary.accent,
+  },
+  moodLabelLocked: {
+    color: colors.text.tertiary,
+  },
+  moodButtonLockOverlay: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(245, 245, 245, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  moodButtonLockIcon: {
+    fontSize: 12,
   },
   bannerCard: {
     width: CARD_WIDTH,
@@ -159,6 +214,30 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
+  },
+  lockedOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(245, 245, 245, 0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.ui.overlay,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  lockIconText: {
+    fontSize: 28,
+  },
+  premiumBadge: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.primary.accent,
+    letterSpacing: -0.3,
   },
 });
 
