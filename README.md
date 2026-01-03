@@ -15,3 +15,7 @@ const STATUS_BAR_HEIGHT = Platform.OS === 'android'
   ? RNStatusBar.currentHeight || 0 
   : 0;
 ```
+
+### Демо-видео работы приложения
+
+https://drive.google.com/file/d/1SNEZU4dxxQ605WDzBUmXFkQfE3ey_HN_/view?usp=sharing
